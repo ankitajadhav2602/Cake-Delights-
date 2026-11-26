@@ -1,0 +1,58 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cake-api-gateway
+  namespace: cake-delight
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cake-api-gateway
+  template:
+    metadata:
+      labels:
+        app: cake-api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: cake-api-gateway:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_0_ID
+              value: catalog-service
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_0_URI
+              value: "http://cake-catalog-service:8081"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_0_PREDICATES_0
+              value: "Path=/api/cakes/**"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_ID
+              value: cart-service
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_URI
+              value: "http://cake-order-service:8082"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_1_PREDICATES_0
+              value: "Path=/api/cart/**"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_ID
+              value: order-service
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_URI
+              value: "http://cake-order-service:8082"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_2_PREDICATES_0
+              value: "Path=/api/orders/**"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_ID
+              value: rating-service
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_URI
+              value: "http://cake-rating-service:8084"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_ROUTES_3_PREDICATES_0
+              value: "Path=/api/ratings/**"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cake-api-gateway
+  namespace: cake-delight
+spec:
+  selector:
+    app: cake-api-gateway
+  ports:
+    - port: 8080
+      targetPort: 8080

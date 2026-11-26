@@ -1,0 +1,25 @@
+# Maven build files
+target/
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+
+# Docker image archives
+*.tar
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# Sensitive configuration
+*secret*.yaml
+*secret*.yml
+*secret*.json
+application-local.properties
+
+# Windows files
+Thumbs.db
